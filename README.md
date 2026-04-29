@@ -1,4 +1,4 @@
-# KDE_in_ML
+# HLB_KDE
 
 This repository implements hierarchical learnable-bandwidth KDE for anomaly detection and OOD detection, with unified baselines and result export utilities.
 
