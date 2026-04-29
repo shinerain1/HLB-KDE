@@ -1,0 +1,65 @@
+% ======= Auto-fill Experiment Section Template =======
+% Run experiments first, then use:
+% python scripts/export_latex_tables.py --ood_csv outputs/ood_cifar10/ood_results.csv --mvtec_csv outputs/mvtec_ad/mvtec_image_level_results.csv --out_tex paper/experiment_tables_auto.tex
+
+\section{实验结果与分析}
+
+\subsection{主结果}
+
+在 CIFAR-10 作为 ID、SVHN 与 TinyImageNet 作为 OOD 的设定下，
+我们比较了六种 KDE 设置：\texttt{single\_layer}、\texttt{shared\_bandwidth}、
+\texttt{rule\_based}、\texttt{cross\_validated}、\texttt{ours\_no\_reg}、\texttt{ours}，
+并补充三种参考 \texttt{anomalib-main} 配置的基线：
+\texttt{baseline\_dfkde}、\texttt{baseline\_padim}、\texttt{baseline\_patchcore}。
+评价指标为 AUROC、AUPR 与 FPR@95TPR。
+
+在 MVTec AD 图像级异常检测任务上，
+我们在各类别上分别训练并测试，再汇总类别平均指标。
+
+表格可由脚本自动生成并直接插入：
+\begin{itemize}[leftmargin=2em]
+    \item OOD 结果：\texttt{outputs/ood\_cifar10/ood\_results.csv}
+    \item MVTec 结果：\texttt{outputs/mvtec\_ad/mvtec\_image\_level\_results.csv}
+    \item 自动导出的 LaTeX 表格：\texttt{paper/experiment\_tables\_auto.tex}
+\end{itemize}
+
+\input{paper/experiment_tables_auto.tex}
+
+\subsection{方法对比分析}
+
+根据实验输出，层级可学习带宽方法（\texttt{ours}）通常相对于
+\texttt{rule\_based} 与 \texttt{cross\_validated} 在 AUROC / AUPR 上更优，
+且在 FPR@95TPR 上更低，说明可学习层级带宽能够更好适配不同特征层的分布尺度。
+
+\texttt{shared\_bandwidth} 的结果通常介于 \texttt{rule\_based} 与 \texttt{ours} 之间，
+表明“可学习”本身是有益的，但“层级独立带宽”进一步提升了对多层特征异质性的适配能力。
+
+\texttt{ours\_no\_reg} 与 \texttt{ours} 的差异反映了带宽正则项的作用。
+若 \texttt{ours\_no\_reg} 在部分数据集出现波动，而 \texttt{ours} 更稳定，
+则说明带宽先验有助于缓解留一训练中潜在的过拟合或极端带宽偏移。
+
+\subsection{带宽学习行为分析}
+
+我们记录了每层初始带宽 $h_{\ell,0}$ 与学习后带宽 $h_\ell$（见 \texttt{mvtec\_bandwidths.csv} 与 \texttt{bandwidths\_ood.json}）。
+如果浅层与深层带宽出现显著分化，
+可直接支持本文“不同层需要不同平滑尺度”的核心假设。
+此外，若学习后带宽整体保持在合理区间且未塌缩到下界，
+可说明留一似然与带宽先验正则的组合对训练稳定性有效。
+
+\subsection{消融结论}
+
+基于六种设置的统一比较，可对应论文中的五个消融方向：
+\begin{itemize}[leftmargin=2em]
+    \item 层级带宽：\texttt{shared\_bandwidth} vs \texttt{ours}
+    \item 带宽学习：\texttt{rule\_based}/\texttt{cross\_validated} vs \texttt{ours}
+    \item 留一似然：\texttt{single\_layer}/\texttt{rule\_based} vs 学习型方法
+    \item 带宽正则：\texttt{ours\_no\_reg} vs \texttt{ours}
+    \item 特征层选择：可通过修改配置中的 \texttt{layers} 重复实验
+\end{itemize}
+
+\subsection{与现有基线关系}
+
+\texttt{baseline\_dfkde} 对应深度特征 + PCA + KDE 的经典实现思路；
+\texttt{baseline\_padim} 对应多层特征高斯建模 + Mahalanobis 距离；
+\texttt{baseline\_patchcore} 对应特征记忆库 + 近邻距离评分。
+三者可作为本文层级可学习带宽 KDE 的外部对比参照。

@@ -1,0 +1,38 @@
+{
+  "task": "ood",
+  "data_root": "./data",
+  "output_dir": "./outputs/ood_cifar10",
+  "seed": 42,
+  "device": "cuda",
+  "backbone": "resnet18",
+  "layers": ["layer1", "layer2", "layer3", "layer4"],
+  "pca_dim": 64,
+  "image_size": 224,
+  "batch_size": 128,
+  "num_workers": 4,
+  "max_train_samples": null,
+  "max_eval_samples": null,
+  "methods": [
+    "single_layer",
+    "shared_bandwidth",
+    "rule_based",
+    "cross_validated",
+    "ours_no_reg",
+    "ours",
+    "baseline_dfkde",
+    "baseline_padim",
+    "baseline_patchcore"
+  ],
+  "ood_id_dataset": "cifar10",
+  "ood_datasets": ["svhn", "tinyimagenet"],
+  "bandwidth": {
+    "h_min": 0.0001,
+    "lambda_bw": 0.1,
+    "lr": 0.05,
+    "epochs": 40,
+    "loo_batch_size": 256,
+    "cv_val_ratio": 0.1,
+    "cv_scales": [0.25, 0.5, 1.0, 2.0, 4.0],
+    "max_init_points": 4096
+  }
+}
